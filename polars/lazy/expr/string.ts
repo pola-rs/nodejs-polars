@@ -663,7 +663,11 @@ export const ExprStringFunctions = (_expr: any): ExprString => {
     split(by: string, options?) {
       const inclusive =
         typeof options === "boolean" ? options : options?.inclusive;
-      return wrap("strSplit", exprToLitOrExpr(by)._expr, inclusive);
+      const byExpr = exprToLitOrExpr(by);
+      // strSplitInclusive takes a Wrap<Expr>, which reads `_expr` from the Expr itself
+      return inclusive
+        ? wrap("strSplitInclusive", byExpr)
+        : wrap("strSplit", byExpr._expr);
     },
     startsWith(prefix: string | Expr) {
       return wrap("strStartsWith", exprToLitOrExpr(prefix)._expr);

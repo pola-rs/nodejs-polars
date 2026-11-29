@@ -1321,6 +1321,46 @@ describe("expr.str", () => {
     assertFrameEqual(actual, expected);
     assertFrameEqual(actualFromSeries, expected);
   });
+  test("split inclusive", () => {
+    const s = pl.Series("a", ["a,b,c", "a,b,", ",", "abc", "", null]);
+    // same values as py-polars 2.2.0
+    const inclusive = [
+      ["a,", "b,", "c"],
+      ["a,", "b,"],
+      [","],
+      ["abc"],
+      [],
+      null,
+    ];
+    const exclusive = [
+      ["a", "b", "c"],
+      ["a", "b", ""],
+      ["", ""],
+      ["abc"],
+      [""],
+      null,
+    ];
+    const cases: [any, unknown[]][] = [
+      [true, inclusive],
+      [{ inclusive: true }, inclusive],
+      [undefined, exclusive],
+      [false, exclusive],
+      [{ inclusive: false }, exclusive],
+      [{}, exclusive],
+    ];
+    for (const [options, expected] of cases) {
+      assert.deepStrictEqual(s.str.split(",", options).toArray(), expected);
+      const fromExpr = s.toFrame().select(col("a").str.split(",", options));
+      assert.deepStrictEqual(fromExpr.getColumn("a").toArray(), expected);
+    }
+    assert.deepStrictEqual(
+      pl.Series(["a, b, c"]).str.split(", ", true).toArray(),
+      [["a, ", "b, ", "c"]],
+    );
+    assert.deepStrictEqual(pl.Series(["abc"]).str.split("", true).toArray(), [
+      ["a", "b", "c"],
+    ]);
+  });
   test("extract", () => {
     const df = pl.DataFrame({
       a: [
