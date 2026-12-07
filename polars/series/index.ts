@@ -1880,7 +1880,7 @@ export function _Series(_s: any): Series {
           opts.n,
           opts.frac,
           opts.withReplacement,
-          seed,
+          opts.seed ?? seed,
           opts.shuffle ?? shuffle,
         );
       }
