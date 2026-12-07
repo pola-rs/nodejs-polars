@@ -2463,6 +2463,25 @@ describe("io", () => {
     const expected = "bar,foo\n^a,b,c^,1.0\n^d,e,f^,2.0\n^g,h,i^,3.0\n";
     assert.deepStrictEqual(actual, expected);
   });
+  test("writeCSV:string:quoteStyle:floatScientific:decimalComma", () => {
+    const df = pl.DataFrame({ a: [1.5, 1e20], s: ["x", "y,z"] });
+    assert.deepStrictEqual(
+      df.writeCSV({ quoteStyle: "always" }).toString(),
+      '"a","s"\n"1.5","x"\n"1e+20","y,z"\n',
+    );
+    assert.deepStrictEqual(
+      df.writeCSV({ quoteStyle: "never" }).toString(),
+      "a,s\n1.5,x\n1e+20,y,z\n",
+    );
+    assert.deepStrictEqual(
+      df.writeCSV({ floatScientific: true }).toString(),
+      'a,s\n1.5e0,x\n1e20,"y,z"\n',
+    );
+    assert.deepStrictEqual(
+      df.writeCSV({ decimalComma: true, separator: ";" }).toString(),
+      "a;s\n1,5;x\n1e+20;y,z\n",
+    );
+  });
   test("writeCSV:string:header", () => {
     const actual = df
       .clone()
@@ -2499,6 +2518,26 @@ describe("io", () => {
     assertFrameEqual(newDF, df);
     fs.rmSync(p);
     done();
+  });
+  test("writeCSV:path:quoteStyle:floatScientific:decimalComma", () => {
+    const df = pl.DataFrame({ a: [1.5, 1e20], s: ["x", "y,z"] });
+    const p = "./test-write-csv-options.csv";
+    df.writeCSV(p, { quoteStyle: "always" });
+    assert.deepStrictEqual(
+      fs.readFileSync(p, "utf8"),
+      '"a","s"\n"1.5","x"\n"1e+20","y,z"\n',
+    );
+    df.writeCSV(p, { floatScientific: true });
+    assert.deepStrictEqual(
+      fs.readFileSync(p, "utf8"),
+      'a,s\n1.5e0,x\n1e20,"y,z"\n',
+    );
+    df.writeCSV(p, { decimalComma: true, separator: ";" });
+    assert.deepStrictEqual(
+      fs.readFileSync(p, "utf8"),
+      "a;s\n1,5;x\n1e+20;y,z\n",
+    );
+    fs.rmSync(p);
   });
   test("toRecords", () => {
     const df = pl.DataFrame({
