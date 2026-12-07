@@ -1547,6 +1547,9 @@ impl JsDataFrame {
                     .with_float_precision(options.0.serialize_options.float_precision)
                     .with_null_value(options.0.serialize_options.null.clone())
                     .with_quote_char(options.0.serialize_options.quote_char)
+                    .with_quote_style(options.0.serialize_options.quote_style)
+                    .with_float_scientific(options.0.serialize_options.float_scientific)
+                    .with_decimal_comma(options.0.serialize_options.decimal_comma)
                     .finish(&mut self.df)
                     .map_err(JsPolarsErr::from)?;
             }
@@ -1566,6 +1569,9 @@ impl JsDataFrame {
                     .with_float_precision(options.0.serialize_options.float_precision)
                     .with_null_value(options.0.serialize_options.null.clone())
                     .with_quote_char(options.0.serialize_options.quote_char)
+                    .with_quote_style(options.0.serialize_options.quote_style)
+                    .with_float_scientific(options.0.serialize_options.float_scientific)
+                    .with_decimal_comma(options.0.serialize_options.decimal_comma)
                     .finish(&mut self.df)
                     .map_err(JsPolarsErr::from)?;
             }

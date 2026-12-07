@@ -85,8 +85,13 @@ interface WriteMethods {
    * @param options.timeFormat A format string, with the specifiers defined by the
    *    `chrono <https://docs.rs/chrono/latest/chrono/format/strftime/index.html>`_
    *   Rust crate.
+   * @param options.floatScientific - Whether to use scientific form always (true), never (false), or
+   *   automatically (null) for `Float32` and `Float64` datatypes.
    * @param options.floatPrecision - Number of decimal places to write, applied to both `Float32` and `Float64` datatypes.
+   * @param options.decimalComma - Use a comma as the decimal separator instead of a period. Default - false
    * @param options.nullValue - A string representing null values (defaulting to the empty string).
+   * @param options.quoteStyle - Determines the quoting strategy used: 'necessary' (default), 'always',
+   *   'non_numeric', or 'never'.
    * @example
    * ```
    * > const df = pl.DataFrame({
