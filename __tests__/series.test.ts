@@ -865,6 +865,21 @@ describe("series functions", () => {
     assert.strictEqual(s.sample().len(), 1);
     assert.strictEqual(s.sample({ n: 2, withReplacement: false }).len(), 2);
   });
+  test("sample uses the seed of the options object", () => {
+    const s = pl.Series(
+      "x",
+      Array.from({ length: 1000 }, (_, i) => i),
+    );
+
+    assertSeriesEqual(
+      s.sample({ n: 5, seed: 1 }),
+      s.sample(5, undefined, false, 1),
+    );
+    assertSeriesEqual(
+      s.sample({ frac: 0.01, seed: 1 }),
+      s.sample(undefined, 0.01, false, 1),
+    );
+  });
 
   test("isFloat returns true for float series", () => {
     assert.strictEqual(pl.Series("", [1.5, 2.5], pl.Float64).isFloat(), true);
